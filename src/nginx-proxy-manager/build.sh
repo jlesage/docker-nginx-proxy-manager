@@ -89,6 +89,7 @@ PATCHES="
     certbot-disable-plugin-install.patch
     disable-remote-version-check.patch
     template-root-dir.patch \
+    ssl-ciphers.conf.patch \
 "
 for P in $PATCHES; do
     echo "Applying $P..."

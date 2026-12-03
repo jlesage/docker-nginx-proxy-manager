@@ -46,8 +46,7 @@ apk --no-cache add \
     python3-dev \
 
 # certbot-dns-multi 5.6.0 compiles a Go extension. Its go.mod requires
-# Go >= 1.26.0. Alpine 3.23 ships Go 1.25 and sets GOTOOLCHAIN=local, so
-# that toolchain refuses to download a newer one.
+# Go >= 1.26.0. Install the official toolchain instead of Alpine's Go.
 GO_VERSION=1.27.4
 case "$TARGETPLATFORM" in
     linux/amd64)

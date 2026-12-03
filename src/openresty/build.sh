@@ -16,11 +16,6 @@ log() {
     echo ">>> $*"
 }
 
-# Version 3.5.x should not be used for now.
-# https://github.com/jlesage/docker-nginx-proxy-manager/issues/349
-OPENSSL_VERSION=3.4.4
-OPENSSL_URL=https://github.com/openssl/openssl/releases/download/openssl-${OPENSSL_VERSION}/openssl-${OPENSSL_VERSION}.tar.gz
-
 OPENRESTY_URL="${1:-}"
 NGINX_HTTP_GEOIP2_MODULE_URL="${2:-}"
 LIBMAXMINDDB_URL="${3:-}"
@@ -60,6 +55,7 @@ xx-apk --no-cache --no-scripts add \
     pcre-dev \
     zlib-dev \
     luajit-dev \
+    openssl-dev \
 
 #
 # Download sources.
@@ -76,10 +72,6 @@ curl -# -L -f ${NGINX_HTTP_GEOIP2_MODULE_URL} | tar xz --strip 1 -C /tmp/ngx_htt
 log "Downloading libmaxminddb..."
 mkdir /tmp/libmaxminddb
 curl -# -L -f ${LIBMAXMINDDB_URL} | tar xz --strip 1 -C /tmp/libmaxminddb
-
-log "Downloading OpenSSL..."
-mkdir /tmp/openssl
-curl -# -L -f ${OPENSSL_URL} | tar xz --strip 1 -C /tmp/openssl
 
 #
 # Compile.
@@ -116,14 +108,6 @@ case "$ARCH" in
     arm64) PTRSIZE=8; ENDIANNESS=little ;;
     386)   PTRSIZE=4; ENDIANNESS=little ;;
     arm)   PTRSIZE=4; ENDIANNESS=little ;;
-    *) echo "Unknown arch: $ARCH" ; exit 1 ;;
-esac
-
-case "$ARCH" in
-    amd64) OPENSSL_ARCH=linux-x86_64 ;;
-    386)   OPENSSL_ARCH=linux-elf ;;
-    arm64) OPENSSL_ARCH=linux-aarch64 ;;
-    arm)   OPENSSL_ARCH=linux-armv4 ;;
     *) echo "Unknown arch: $ARCH" ; exit 1 ;;
 esac
 
@@ -190,8 +174,6 @@ log "Configuring OpenResty..."
         --with-stream_realip_module \
         --with-stream_ssl_preread_module \
         --with-pcre-jit \
-        --with-openssl=/tmp/openssl \
-        --with-openssl-opt=$OPENSSL_ARCH \
         \
         --add-module=/tmp/ngx_http_geoip2_module \
 )

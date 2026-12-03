@@ -1,0 +1,18 @@
+#
+# Accept a classical key share without a HelloRetryRequest.
+#
+# OpenSSL 3.5's default list puts X25519MLKEM768 in its own first group.
+# Cloudflare advertises that group and sends an X25519 key share, so nginx
+# asks for a retry. Cloudflare's second ClientHello changes the cipher suite
+# and OpenSSL aborts with "bad cipher" (issue #349). Colons keep one tuple,
+# so the server uses the key share the client already sent. A slash restores
+# the retry. The "?" prefix skips the hybrid group on OpenSSL 3.4.
+#
+--- a/docker/rootfs/etc/nginx/conf.d/include/ssl-ciphers.conf
++++ b/docker/rootfs/etc/nginx/conf.d/include/ssl-ciphers.conf
+@@ -1,4 +1,5 @@
+ # intermediate configuration. tweak to your needs.
+ ssl_protocols TLSv1.2 TLSv1.3;
+ ssl_ciphers 'ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384';
+ ssl_prefer_server_ciphers off;
++ssl_ecdh_curve ?X25519MLKEM768:X25519:prime256v1:secp384r1;

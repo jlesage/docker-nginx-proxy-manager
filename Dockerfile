@@ -10,7 +10,7 @@ ARG DOCKER_IMAGE_VERSION=
 # Define software versions.
 ARG OPENRESTY_VERSION=1.31.9.1
 ARG NGINX_PROXY_MANAGER_VERSION=2.17.1
-ARG NGINX_HTTP_GEOIP2_MODULE_VERSION=3.3
+ARG NGINX_HTTP_GEOIP2_MODULE_VERSION=3.4
 ARG LIBMAXMINDDB_VERSION=1.5.0
 ARG BCRYPT_TOOL_VERSION=1.1.2
 ARG CERTBOT_VERSION=5.3.1
@@ -27,7 +27,7 @@ FROM --platform=$BUILDPLATFORM tonistiigi/xx AS xx
 # Get UPX (statically linked).
 # NOTE: UPX 5.x is not compatible with old kernels, e.g. 3.10 used by some
 #       Synology NASes. See https://github.com/upx/upx/issues/902
-FROM --platform=$BUILDPLATFORM alpine:3.23 AS upx
+FROM --platform=$BUILDPLATFORM alpine:3.24 AS upx
 ARG UPX_VERSION=4.2.4
 RUN apk --no-cache add curl && \
     mkdir /tmp/upx && \
@@ -35,7 +35,7 @@ RUN apk --no-cache add curl && \
     cp -v /tmp/upx/upx /usr/bin/upx
 
 # Build Nginx Proxy Manager.
-FROM --platform=$BUILDPLATFORM alpine:3.23 AS npm
+FROM --platform=$BUILDPLATFORM alpine:3.24 AS npm
 ARG TARGETPLATFORM
 ARG NGINX_PROXY_MANAGER_VERSION
 ARG NGINX_PROXY_MANAGER_URL
@@ -44,7 +44,7 @@ COPY src/nginx-proxy-manager /build
 RUN /build/build.sh "$NGINX_PROXY_MANAGER_VERSION" "$NGINX_PROXY_MANAGER_URL"
 
 # Build OpenResty (nginx).
-FROM --platform=$BUILDPLATFORM alpine:3.23 AS nginx
+FROM --platform=$BUILDPLATFORM alpine:3.24 AS nginx
 ARG TARGETPLATFORM
 ARG OPENRESTY_URL
 ARG NGINX_HTTP_GEOIP2_MODULE_URL
@@ -55,7 +55,7 @@ RUN /build/build.sh "$OPENRESTY_URL" "$NGINX_HTTP_GEOIP2_MODULE_URL" "$LIBMAXMIN
 RUN xx-verify /tmp/openresty-install/usr/sbin/nginx
 
 # Build bcrypt-tool.
-FROM --platform=$BUILDPLATFORM alpine:3.23 AS bcrypt-tool
+FROM --platform=$BUILDPLATFORM alpine:3.24 AS bcrypt-tool
 ARG TARGETPLATFORM
 ARG BCRYPT_TOOL_VERSION
 COPY --from=xx / /
@@ -66,7 +66,7 @@ COPY --from=upx /usr/bin/upx /usr/bin/upx
 RUN upx /tmp/go/bin/bcrypt-tool
 
 # Build certbot and its plugins.
-FROM alpine:3.23 AS certbot
+FROM alpine:3.24 AS certbot
 ARG TARGETPLATFORM
 ARG CERTBOT_VERSION
 COPY --from=npm /tmp/nginx-proxy-manager-install/opt/nginx-proxy-manager/certbot/dns-plugins.json /build/
@@ -74,7 +74,7 @@ COPY src/certbot /build
 RUN /build/build.sh "$CERTBOT_VERSION" /build/dns-plugins.json
 
 # Pull base image.
-FROM jlesage/baseimage:alpine-3.23-v3.11.13
+FROM jlesage/baseimage:alpine-3.24-v3.11.13
 
 ARG NGINX_PROXY_MANAGER_VERSION
 ARG DOCKER_IMAGE_VERSION
